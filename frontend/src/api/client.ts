@@ -1,142 +1,319 @@
+
 /**
  * Central Axios client.
  *
- * - The access token lives only in memory (never localStorage), so injected scripts can't read it
- *   from storage. The refresh token is an HttpOnly cookie the browser sends to /api/auth/ only.
- * - On a 401, the client refreshes once and retries. Concurrent 401s share one refresh request.
- * - Every error is converted to ApiError (see errors.ts).
+ * - Access token is stored only in memory.
+ * - Refresh token is stored in an HttpOnly cookie.
+ * - Concurrent refresh requests share one promise.
+ * - API requests have a configured timeout.
+ * - Compatible with Vercel frontend and Render backend.
  */
-import axios, { type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
+
+import axios, {
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
+
 import type { ApiSuccess, ListParams } from "../types/api";
 import { toApiError } from "./errors";
 
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || "/api";
+// Production and development API configuration.
+export const API_BASE_URL: string = (
+  import.meta.env.VITE_API_BASE_URL || "/api"
+).replace(/\/+$/, "");
 
+// Prevent indefinitely pending API requests.
+const API_TIMEOUT = 20000;
+
+// Central Axios instance.
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  timeout: 20000,
-  headers: { "Content-Type": "application/json" },
+  timeout: API_TIMEOUT,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
+// In-memory authentication state.
 let accessToken: string | null = null;
 let refreshPromise: Promise<string> | null = null;
 let sessionExpiredHandler: (() => void) | null = null;
 
+// Secure access token store.
 export const tokenStore = {
   get: () => accessToken,
+
   set: (token: string | null) => {
     accessToken = token;
   },
 };
 
-export function onSessionExpired(handler: (() => void) | null) {
+// Register session expiration handler.
+export function onSessionExpired(
+  handler: (() => void) | null
+) {
   sessionExpiredHandler = handler;
 }
 
 /**
- * Organisation policy answers (HTTP 403 with a known code) that the app handles globally:
- * MFA_SETUP_REQUIRED sends the user to Settings to turn on 2FA; ORGANIZATION_SUSPENDED signs them out.
+ * Organization security policy handlers.
  */
-export type PolicyCode = "MFA_SETUP_REQUIRED" | "ORGANIZATION_SUSPENDED";
+
+export type PolicyCode =
+  | "MFA_SETUP_REQUIRED"
+  | "ORGANIZATION_SUSPENDED";
+
 let policyHandler: ((code: PolicyCode) => void) | null = null;
-export function onPolicyBlock(handler: ((code: PolicyCode) => void) | null) {
+
+export function onPolicyBlock(
+  handler: ((code: PolicyCode) => void) | null
+) {
   policyHandler = handler;
 }
 
-// Endpoints used while signed out: a 401 from them is an answer (e.g. wrong 2FA code), not an expired session.
+/**
+ * Public authentication endpoints.
+ * These endpoints must not trigger automatic token refresh
+ * when they return HTTP 401.
+ */
+
 const NO_REFRESH_PATHS = [
-  "/auth/login/", "/auth/register/", "/auth/token/refresh/", "/auth/logout/", "/auth/mfa/verify/",
-  "/auth/verify-email/", "/auth/resend-verification/", "/auth/password-reset/",
+  "/auth/login/",
+  "/auth/register/",
+  "/auth/token/refresh/",
+  "/auth/logout/",
+  "/auth/mfa/verify/",
+  "/auth/verify-email/",
+  "/auth/resend-verification/",
+  "/auth/password-reset/",
 ];
 
-/** Exchange the refresh cookie for a new access token. Shared by all concurrent callers. */
+/**
+ * Exchange refresh cookie for a new access token.
+ * Concurrent callers share the same refresh request.
+ */
+
 export function refreshAccessToken(): Promise<string> {
   if (!refreshPromise) {
     refreshPromise = axios
-      .post<ApiSuccess<{ access: string }>>(`${API_BASE_URL}/auth/token/refresh/`, {}, { withCredentials: true })
-      .then((res) => {
-        tokenStore.set(res.data.data.access);
-        return res.data.data.access;
+      .post<ApiSuccess<{ access: string }>>(
+        `${API_BASE_URL}/auth/token/refresh/`,
+        {},
+        {
+          withCredentials: true,
+          timeout: API_TIMEOUT,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      )
+      .then((response) => {
+        const token = response.data?.data?.access;
+
+        // Prevent malformed API responses from breaking authentication.
+        if (!token || typeof token !== "string") {
+          throw new Error("Invalid session response");
+        }
+
+        tokenStore.set(token);
+
+        return token;
+      })
+      .catch((error) => {
+        // Clear invalid or expired authentication state.
+        tokenStore.set(null);
+
+        throw error;
       })
       .finally(() => {
+        // Allow future refresh attempts.
         refreshPromise = null;
       });
   }
+
   return refreshPromise;
 }
 
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
-  return config;
-});
+/**
+ * Request interceptor.
+ * Attach JWT access token when available.
+ */
+
+apiClient.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+
+    return config;
+  }
+);
+
+/**
+ * Response interceptor.
+ * Handle expired tokens and security policies.
+ */
 
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
+
   async (error: unknown) => {
-    const err = error as { config?: InternalAxiosRequestConfig & { _retry?: boolean }; response?: { status: number } };
+    const err = error as {
+      config?: InternalAxiosRequestConfig & {
+        _retry?: boolean;
+      };
+      response?: {
+        status: number;
+      };
+    };
+
     const original = err.config;
     const url = original?.url ?? "";
-    if (err.response?.status === 401 && original && !original._retry && !NO_REFRESH_PATHS.some((p) => url.includes(p))) {
+
+    // Refresh expired access token only once.
+    if (
+      err.response?.status === 401 &&
+      original &&
+      !original._retry &&
+      !NO_REFRESH_PATHS.some((path) => url.includes(path))
+    ) {
       original._retry = true;
+
       try {
         const token = await refreshAccessToken();
+
         original.headers.Authorization = `Bearer ${token}`;
+
         return apiClient(original);
       } catch {
         tokenStore.set(null);
+
         sessionExpiredHandler?.();
       }
     }
+
+    // Convert Axios errors to project-specific API errors.
     const apiError = toApiError(error);
-    if (apiError.status === 403 && (apiError.code === "MFA_SETUP_REQUIRED" || apiError.code === "ORGANIZATION_SUSPENDED")) {
+
+    // Handle organization security policies.
+    if (
+      apiError.status === 403 &&
+      (
+        apiError.code === "MFA_SETUP_REQUIRED" ||
+        apiError.code === "ORGANIZATION_SUSPENDED"
+      )
+    ) {
       policyHandler?.(apiError.code);
     }
+
     throw apiError;
-  },
+  }
 );
 
-/** Drop empty filter values so the URL stays clean and the backend never sees "undefined". */
-export function cleanParams(params: ListParams = {}): Record<string, string | number | boolean> {
+/**
+ * Remove empty filter parameters.
+ */
+
+export function cleanParams(
+  params: ListParams = {}
+): Record<string, string | number | boolean> {
   const out: Record<string, string | number | boolean> = {};
+
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null && value !== "") out[key] = value;
+    if (
+      value !== undefined &&
+      value !== null &&
+      value !== ""
+    ) {
+      out[key] = value;
+    }
   }
+
   return out;
 }
 
-/** Unwrap the {success, message, data} envelope. */
-export async function unwrap<T>(request: Promise<AxiosResponse<ApiSuccess<T>>>): Promise<T> {
+/**
+ * Unwrap the standard API response envelope.
+ */
+
+export async function unwrap<T>(
+  request: Promise<AxiosResponse<ApiSuccess<T>>>
+): Promise<T> {
   const response = await request;
+
   return response.data.data;
 }
 
-/** Save a blob response (file download or CSV export) using the server-provided filename. */
-export function saveBlobResponse(response: AxiosResponse<Blob>, fallbackName: string) {
-  const header = String(response.headers["content-disposition"] ?? "");
-  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(header);
-  const filename = match ? decodeURIComponent(match[1]) : fallbackName;
+/**
+ * Download protected files and CSV exports.
+ */
+
+export function saveBlobResponse(
+  response: AxiosResponse<Blob>,
+  fallbackName: string
+) {
+  const header = String(
+    response.headers["content-disposition"] ?? ""
+  );
+
+  const match =
+    /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(header);
+
+  const filename = match
+    ? decodeURIComponent(match[1])
+    : fallbackName;
+
   const url = URL.createObjectURL(response.data);
+
   const link = document.createElement("a");
+
   link.href = url;
   link.download = filename;
+
   document.body.appendChild(link);
+
   link.click();
   link.remove();
+
   URL.revokeObjectURL(url);
 }
 
-/** Blob requests return JSON errors as blobs; parse them so the user sees the real message. */
-export async function blobErrorToApiError(error: unknown) {
+/**
+ * Convert JSON errors returned as blobs
+ * into readable project API errors.
+ */
+
+export async function blobErrorToApiError(
+  error: unknown
+) {
   const apiError = toApiError(error);
-  const data = (error as { response?: { data?: unknown } }).response?.data;
-  if (data instanceof Blob && data.type.includes("json")) {
+
+  const data = (
+    error as {
+      response?: {
+        data?: unknown;
+      };
+    }
+  ).response?.data;
+
+  if (
+    data instanceof Blob &&
+    data.type.includes("json")
+  ) {
     try {
       const body = JSON.parse(await data.text());
-      return toApiError({ response: { status: apiError.status, data: body } });
+
+      return toApiError({
+        response: {
+          status: apiError.status,
+          data: body,
+        },
+      });
     } catch {
       return apiError;
     }
   }
+
   return apiError;
 }
