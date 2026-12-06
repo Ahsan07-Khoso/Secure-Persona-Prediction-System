@@ -1,0 +1,13 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 12px;font-size:20px;">New sign-in to your account</h1>
+<p>Hi {{ user.first_name|default:user.username }}, your account was just signed in to from a new location.</p>
+<table role="presentation" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;margin:14px 0;">
+  <tr><td style="color:#64748b;width:38%;border-bottom:1px solid #e2e8f0;">When</td><td style="border-bottom:1px solid #e2e8f0;">{{ when|date:"j M Y, H:i" }}</td></tr>
+  <tr><td style="color:#64748b;border-bottom:1px solid #e2e8f0;">IP address</td><td style="border-bottom:1px solid #e2e8f0;">{{ ip }}</td></tr>
+  <tr><td style="color:#64748b;border-bottom:1px solid #e2e8f0;">Device</td><td style="border-bottom:1px solid #e2e8f0;">{{ user_agent|truncatechars:90 }}</td></tr>
+  <tr><td style="color:#64748b;">Method</td><td>{{ method|capfirst }}</td></tr>
+</table>
+<p>If this was you, there's nothing to do. If not, open <strong>Settings &rarr; Security</strong>, sign out that session and change your password.</p>
+{% include "emails/_button.html" with href=frontend_url|add:"/settings" label="Review my sessions" %}
+{% endblock %}

@@ -1,0 +1,100 @@
+{
+  "profile_id": "canonical",
+  "description": "Template for a future approved dataset that already contains the canonical feature columns.",
+  "read_options": {
+    "separator": "auto"
+  },
+  "id_column": null,
+  "required_columns": [
+    "age",
+    "income",
+    "spending_score",
+    "activity_frequency"
+  ],
+  "numeric_columns": [
+    "age",
+    "income",
+    "spending_score",
+    "activity_frequency"
+  ],
+  "reference_year": null,
+  "features": {
+    "age": {
+      "origin": "original",
+      "op": "column",
+      "column": "age"
+    },
+    "gender": {
+      "origin": "original",
+      "op": "column",
+      "column": "gender",
+      "optional": true
+    },
+    "income": {
+      "origin": "original",
+      "op": "column",
+      "column": "income"
+    },
+    "spending_score": {
+      "origin": "original",
+      "op": "column",
+      "column": "spending_score"
+    },
+    "activity_frequency": {
+      "origin": "original",
+      "op": "column",
+      "column": "activity_frequency"
+    }
+  },
+  "unavailable_features": [],
+  "clustering_features": [
+    "age",
+    "income",
+    "spending_score",
+    "activity_frequency"
+  ],
+  "cleaning": {
+    "drop_exact_duplicates": true,
+    "drop_duplicates_ignoring_id": false,
+    "missing_values": {
+      "age": "drop",
+      "income": "drop",
+      "spending_score": "drop",
+      "activity_frequency": "drop"
+    },
+    "non_negative_columns": [
+      "activity_frequency"
+    ],
+    "valid_ranges": {
+      "age": [
+        18,
+        100
+      ],
+      "income": {
+        "min_exclusive": 0
+      },
+      "spending_score": [
+        1,
+        100
+      ]
+    },
+    "outliers": {
+      "method": "iqr",
+      "k": 3.0,
+      "columns": [
+        "income"
+      ],
+      "action": "drop"
+    },
+    "consistency_checks": []
+  },
+  "training": {
+    "k_range": [
+      2,
+      10
+    ],
+    "n_init": 10,
+    "random_state": 42,
+    "k_selection": "silhouette"
+  }
+}

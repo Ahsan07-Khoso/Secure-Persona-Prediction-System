@@ -1,0 +1,20 @@
+# systemd unit: sudo cp deploy/secure-persona.service /etc/systemd/system/ && sudo systemctl enable --now secure-persona
+[Unit]
+Description=Secure Persona Prediction API (Gunicorn)
+After=network.target mysql.service
+
+[Service]
+User=secure-persona
+Group=www-data
+WorkingDirectory=/srv/secure-persona/backend
+EnvironmentFile=/srv/secure-persona/backend/.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/secure-persona/backend/.venv/bin/gunicorn config.wsgi:application -c /srv/secure-persona/deploy/gunicorn.conf.py
+Restart=on-failure
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

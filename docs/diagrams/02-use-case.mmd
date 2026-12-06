@@ -1,0 +1,35 @@
+flowchart LR
+    U(["User"])
+    A(["Administrator"])
+    T(["Scheduler"])
+    subgraph S["Secure Persona Prediction and Data Leakage Prevention System"]
+        UC1(["Register and sign in"])
+        UC2(["Predict persona"])
+        UC3(["View prediction history"])
+        UC4(["Upload and download protected files"])
+        UC5(["View own activity and alerts"])
+        UC6(["Manage profile and password"])
+        UC7(["Manage users, roles and locks"])
+        UC8(["Review and resolve alerts"])
+        UC9(["Investigate security events"])
+        UC10(["Tune detection rules"])
+        UC11(["Activate models and rename personas"])
+        UC12(["View system dashboard"])
+        UC13(["Run behaviour analysis"])
+    end
+    U --- UC1
+    U --- UC2
+    U --- UC3
+    U --- UC4
+    U --- UC5
+    U --- UC6
+    A --- UC1
+    A --- UC7
+    A --- UC8
+    A --- UC9
+    A --- UC10
+    A --- UC11
+    A --- UC12
+    A --- UC2
+    A --- UC4
+    T --- UC13

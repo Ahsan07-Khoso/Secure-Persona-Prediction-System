@@ -1,0 +1,20 @@
+flowchart TD
+    A["Action: sign-in, download, upload, export, rejected request, token refresh"] --> B["Write append-only ActivityLog"]
+    B --> C{"Rule enabled?"}
+    C -- no --> Z["Done"]
+    C -- yes --> D["Count matching actions in the rule window"]
+    D --> E{"Threshold reached or policy violated?"}
+    E -- no --> Z
+    E -- yes --> F{"Same rule and subject inside cooldown?"}
+    F -- yes --> G["Increase hit count on existing event"] --> Z
+    F -- no --> H["Create SecurityEvent, raise activity severity"]
+    H --> I{"Action"}
+    I -- "lock" --> J["Lock account"]
+    I -- "revoke" --> K["Revoke all sessions"]
+    I -- "block" --> L["Request refused 403"]
+    I -- "alert" --> M["Create Alert"]
+    J --> M
+    K --> M
+    L --> M
+    M --> N["Admin acknowledges, then resolves with a note"]
+    N --> O["Linked event closed"]

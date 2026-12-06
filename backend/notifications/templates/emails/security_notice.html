@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 12px;font-size:20px;">{{ title }}</h1>
+<p>Hi {{ user.first_name|default:user.username }},</p>
+{% for line in lines %}<p>{{ line }}</p>{% endfor %}
+<p style="color:#64748b;font-size:13px;">If this wasn't you, change your password and contact your administrator.</p>
+{% endblock %}

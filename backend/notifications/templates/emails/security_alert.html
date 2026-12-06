@@ -1,0 +1,15 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<p style="margin:0 0 8px;"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#ffffff;background:{% if alert.severity == 'CRITICAL' %}#991b1b{% elif alert.severity == 'HIGH' %}#dc2626{% elif alert.severity == 'MEDIUM' %}#d97706{% else %}#16a34a{% endif %};">{{ alert.severity }}</span></p>
+<h1 style="margin:0 0 12px;font-size:20px;">{{ alert.title }}</h1>
+<p>{{ alert.message }}</p>
+<table role="presentation" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;margin:14px 0;">
+  <tr><td style="color:#64748b;width:38%;border-bottom:1px solid #e2e8f0;">User</td><td style="border-bottom:1px solid #e2e8f0;">{{ who }}</td></tr>
+  <tr><td style="color:#64748b;border-bottom:1px solid #e2e8f0;">Source IP</td><td style="border-bottom:1px solid #e2e8f0;">{{ ip }}</td></tr>
+  {% if rule %}<tr><td style="color:#64748b;border-bottom:1px solid #e2e8f0;">Detection rule</td><td style="border-bottom:1px solid #e2e8f0;">{{ rule }}</td></tr>{% endif %}
+  <tr><td style="color:#64748b;border-bottom:1px solid #e2e8f0;">Time</td><td style="border-bottom:1px solid #e2e8f0;">{{ when|date:"j M Y, H:i" }}</td></tr>
+  <tr><td style="color:#64748b;">Alert #</td><td>{{ alert.pk }}</td></tr>
+</table>
+{% include "emails/_button.html" with href=link label="Review the alert" color="#0f172a" %}
+{% endblock %}
+{% block footer %}You receive security alerts because you are an administrator. You can turn them off in Settings &rarr; Notifications.{% endblock %}

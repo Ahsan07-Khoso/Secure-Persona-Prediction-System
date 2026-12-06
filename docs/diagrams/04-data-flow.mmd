@@ -1,0 +1,33 @@
+flowchart LR
+    U["User"]
+    A["Administrator"]
+    P1(("1. Authenticate"))
+    P2(("2. Predict persona"))
+    P3(("3. Manage files"))
+    P4(("4. Monitor and detect"))
+    P5(("5. Review alerts"))
+    D1[("D1 Users")]
+    D2[("D2 Predictions and models")]
+    D3[("D3 Activity log")]
+    D4[("D4 Events and alerts")]
+    D5[("D5 File metadata")]
+    S1[["Private storage"]]
+    U -- "credentials" --> P1
+    P1 -- "tokens" --> U
+    P1 <--> D1
+    U -- "customer profile" --> P2
+    P2 -- "persona, certainty" --> U
+    P2 <--> D2
+    U -- "file, sensitivity" --> P3
+    P3 -- "file or denial" --> U
+    P3 <--> D5
+    P3 <--> S1
+    P1 -- "sign-in outcome" --> D3
+    P2 -- "prediction record" --> D3
+    P3 -- "upload, download, denial" --> D3
+    D3 --> P4
+    P4 -- "events and alerts" --> D4
+    P4 -- "account lock" --> D1
+    D4 --> P5
+    A -- "acknowledge, resolve" --> P5
+    P5 -- "alert queue" --> A

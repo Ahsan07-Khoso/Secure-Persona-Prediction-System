@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens (RGB triplets so Tailwind can apply opacity). Light is the default. */
+@layer base {
+  :root {
+    --canvas: 244 247 251;      /* #f4f7fb */
+    --surface: 255 255 255;
+    --subtle: 248 250 252;      /* #f8fafc  table headers, inputs */
+    --hover: 248 251 255;       /* #f8fbff  row hover */
+    --ink: 31 41 55;            /* #1f2937 */
+    --ink-strong: 15 23 42;     /* #0f172a  headings, big numbers */
+    --ink-soft: 71 85 105;      /* #475569 */
+    --ink-muted: 100 116 139;   /* #64748b */
+    --line: 229 231 235;        /* #e5e7eb */
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    --canvas: 15 23 42;
+    --surface: 24 34 54;
+    --subtle: 30 41 59;
+    --hover: 30 41 59;
+    --ink: 248 250 252;
+    --ink-strong: 255 255 255;
+    --ink-soft: 203 213 225;
+    --ink-muted: 148 163 184;
+    --line: 51 65 85;           /* #334155 */
+    color-scheme: dark;
+  }
+
+  html { @apply bg-canvas text-ink antialiased; }
+  body { @apply bg-canvas text-ink; }
+  h1, h2, h3 { @apply text-ink-strong; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-brand; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  /* Card: 20px radius, soft shadow, hairline border */
+  .card { @apply rounded-card border border-line bg-surface/95 shadow-card; }
+
+  /* Lift on hover, as in the prototype's buttons and stat cards */
+  .lift { @apply transition-transform duration-300 ease-out hover:-translate-y-0.5; }
+
+  .gradient-primary { background-image: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .gradient-success { background-image: linear-gradient(135deg, #10b981, #059669); }
+  .gradient-danger  { background-image: linear-gradient(135deg, #ef4444, #dc2626); }
+  .gradient-active  { background-image: linear-gradient(135deg, #2563eb, #3b82f6); }
+  .gradient-sidebar { background-image: linear-gradient(180deg, #0f172a, #111827, #1e293b); }
+
+  /* Full-screen background of login/landing pages */
+  .gradient-login {
+    background:
+      radial-gradient(circle at top left, rgba(59, 130, 246, 0.35), transparent 30%),
+      radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.25), transparent 25%),
+      linear-gradient(135deg, #0f172a, #1d4ed8);
+  }
+  .gradient-home {
+    background:
+      radial-gradient(circle at top left, rgba(59, 130, 246, 0.25), transparent 25%),
+      radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.2), transparent 25%),
+      linear-gradient(135deg, #0f172a, #1e3a8a, #0f172a);
+  }
+  .glass { @apply border border-white/10 bg-white/[0.09] backdrop-blur-md; }
+}

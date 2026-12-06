@@ -1,0 +1,39 @@
+# Self-hosted option (any VPS, or your own PC for a viva demo):
+#   cp deploy/docker.env.example deploy/docker.env   # then fill it in
+#   docker compose up -d --build                      # http://localhost:8000
+# MySQL data and uploaded files live in named volumes, so they survive rebuilds.
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: secure_persona
+      MYSQL_USER: spp
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env next to docker-compose.yml}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    env_file: deploy/docker.env
+    environment:
+      DB_ENGINE: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: secure_persona
+      DB_USER: spp
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports: ["8000:8000"]
+    volumes: [protected-files:/app/data/private_storage]
+
+volumes:
+  mysql-data:
+  protected-files:

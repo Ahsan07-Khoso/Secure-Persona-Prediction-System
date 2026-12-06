@@ -1,0 +1,10 @@
+[Unit]
+Description=Secure Persona behaviour analysis
+
+[Service]
+Type=oneshot
+User=secure-persona
+WorkingDirectory=/srv/secure-persona/backend
+EnvironmentFile=/srv/secure-persona/backend/.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/secure-persona/backend/.venv/bin/python manage.py run_behavior_analysis

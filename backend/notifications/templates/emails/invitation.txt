@@ -1,0 +1,9 @@
+{% autoescape off %}Join {{ org.name }}
+
+{{ inviter }} invited you to join {{ org.name }} on Secure Persona as {{ role }}.
+
+Accept the invitation: {{ link }}
+
+This invitation is for this email address only and expires on {{ expires|date:"j M Y, H:i" }}.
+If you weren't expecting it, you can ignore this email.
+{% endautoescape %}

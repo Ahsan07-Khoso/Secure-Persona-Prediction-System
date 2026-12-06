@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph Offline["Offline training (manage.py train_persona_model)"]
+        R["Kaggle CSV"] --> C["Clean: duplicates, missing, invalid, IQR outliers"]
+        C --> F["Derive features: age, income, spending score, activity frequency"]
+        F --> S["StandardScaler"]
+        S --> K["K-Means for k = 2..10<br/>elbow + silhouette"]
+        K --> CH["Choose k, fit final model"]
+        CH --> L["Name personas from centroid spending band"]
+        L --> V["Save versioned artifacts<br/>model, scaler, metadata, plots"]
+        V --> REG["Register ModelVersion + PersonaLabels"]
+    end
+    subgraph Online["Online prediction (POST /api/predictions/)"]
+        I["User input"] --> VAL["Validate ranges"]
+        VAL --> AM["Load active model once (cached)"]
+        AM --> SC["Scale with saved scaler"]
+        SC --> NC["Nearest centroid"]
+        NC --> CT["Assignment certainty = 1 - d1/d2"]
+        CT --> LB["Look up persona label"]
+        LB --> SAVE["Store prediction, update profile, log activity"]
+        SAVE --> OUT["Persona, certainty, recommendations"]
+    end
+    REG -. "activate" .-> AM

@@ -1,0 +1,9 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 12px;font-size:22px;">A file was shared with you</h1>
+<p>Hi {{ user.first_name|default:user.username }},</p>
+<p><strong>{{ sender }}</strong> shared <strong>{{ file.original_filename }}</strong> ({{ file.get_sensitivity_display }}) with you.</p>
+{% if message %}<p style="border-left:3px solid #cbd5e1;padding-left:12px;color:#334155;">"{{ message }}"</p>{% endif %}
+{% include "emails/_button.html" with href=link label="Open shared files" color=brand_color %}
+<p style="color:#64748b;font-size:13px;">For security the file isn't attached: sign in to open it. {% if expires %}Access ends on {{ expires|date:"j M Y, H:i" }}. {% endif %}Every download is recorded.</p>
+{% endblock %}

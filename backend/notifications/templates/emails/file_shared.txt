@@ -1,0 +1,11 @@
+{% autoescape off %}A file was shared with you
+
+Hi {{ user.first_name|default:user.username }},
+
+{{ sender }} shared "{{ file.original_filename }}" ({{ file.get_sensitivity_display }}) with you.
+{% if message %}
+Message: "{{ message }}"
+{% endif %}
+Sign in to open it: {{ link }}
+{% if expires %}Access ends on {{ expires|date:"j M Y, H:i" }}. {% endif %}Every download is recorded.
+{% endautoescape %}

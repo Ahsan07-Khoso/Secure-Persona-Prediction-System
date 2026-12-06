@@ -1,0 +1,73 @@
+# Render Blueprint: New > Blueprint > pick this repository. Render builds the Dockerfile and asks for
+# every value marked `sync: false` (secrets are never stored in the repository).
+# Full walkthrough: docs/DEPLOYMENT.md, "Free cloud deployment".
+services:
+  - type: web
+    name: secure-persona
+    runtime: docker
+    plan: free
+    region: frankfurt              # pick the region closest to your Aiven database
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      # --- Django core
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SIGNING_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS          # your domain(s), comma-separated; *.onrender.com is added automatically
+        sync: false
+      - key: FRONTEND_URL           # https://your-domain (used in email links and OAuth redirects)
+        sync: false
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      # --- file encryption (32 random bytes, base64) — keep a copy: losing it makes stored files unreadable
+      - key: FILE_ENCRYPTION_KEY
+        sync: false
+      # --- database (Aiven free MySQL)
+      - key: DATABASE_URL           # mysql://avnadmin:PASSWORD@HOST:PORT/defaultdb
+        sync: false
+      - key: DB_SSL_CA_PEM          # contents of Aiven's ca.pem
+        sync: false
+      # --- email (Brevo HTTPS API; Render's free tier blocks SMTP ports)
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL     # a sender address verified in Brevo, e.g. "Secure Persona <you@gmail.com>"
+        sync: false
+      - key: ALERT_EMAIL_EXTRA_RECIPIENTS   # optional: extra inboxes for admin alert emails
+        sync: false
+      # --- first administrator (created once at start-up)
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # --- social sign-in (leave empty to hide a provider's button)
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: FACEBOOK_CLIENT_ID
+        sync: false
+      - key: FACEBOOK_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      # --- companies (multi-tenant): self-service company sign-up, invite-only joining
+      - key: ALLOW_ORGANIZATION_SIGNUP
+        value: "True"
+      - key: SIGNUP_REQUIRES_ORGANIZATION
+        value: "True"
+      # --- optional demo data for the viva
+      - key: SEED_DEMO
+        value: "False"
+      - key: DEMO_PASSWORD
+        sync: false

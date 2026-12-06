@@ -1,0 +1,14 @@
+{% autoescape off %}[{{ alert.severity }}] {{ alert.title }}
+
+{{ alert.message }}
+
+User:      {{ who }}
+Source IP: {{ ip }}{% if rule %}
+Rule:      {{ rule }}{% endif %}
+Time:      {{ when|date:"j M Y, H:i" }}
+Alert #:   {{ alert.pk }}
+
+Review it: {{ link }}
+
+You receive security alerts because you are an administrator. Turn them off in Settings > Notifications.
+{% endautoescape %}

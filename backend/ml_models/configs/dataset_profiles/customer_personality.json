@@ -1,0 +1,169 @@
+{
+  "profile_id": "customer_personality",
+  "description": "Kaggle 'Customer Personality Analysis' (marketing_campaign.csv). See docs/ML_DATA_SPEC.md.",
+  "read_options": {
+    "separator": "auto"
+  },
+  "id_column": "ID",
+  "required_columns": [
+    "ID",
+    "Year_Birth",
+    "Income",
+    "Dt_Customer",
+    "MntWines",
+    "MntFruits",
+    "MntMeatProducts",
+    "MntFishProducts",
+    "MntSweetProducts",
+    "MntGoldProds",
+    "NumWebPurchases",
+    "NumCatalogPurchases",
+    "NumStorePurchases"
+  ],
+  "numeric_columns": [
+    "Year_Birth",
+    "Income",
+    "MntWines",
+    "MntFruits",
+    "MntMeatProducts",
+    "MntFishProducts",
+    "MntSweetProducts",
+    "MntGoldProds",
+    "NumWebPurchases",
+    "NumCatalogPurchases",
+    "NumStorePurchases"
+  ],
+  "reference_year": {
+    "strategy": "max_year_of_column",
+    "column": "Dt_Customer",
+    "date_format": "%d-%m-%Y"
+  },
+  "features": {
+    "age": {
+      "origin": "derived",
+      "op": "years_since",
+      "column": "Year_Birth"
+    },
+    "income": {
+      "origin": "original",
+      "op": "column",
+      "column": "Income"
+    },
+    "total_spend": {
+      "origin": "derived",
+      "op": "sum",
+      "intermediate": true,
+      "columns": [
+        "MntWines",
+        "MntFruits",
+        "MntMeatProducts",
+        "MntFishProducts",
+        "MntSweetProducts",
+        "MntGoldProds"
+      ]
+    },
+    "spending_score": {
+      "origin": "derived",
+      "op": "percentile_score",
+      "of": "total_spend",
+      "range": [
+        1,
+        100
+      ]
+    },
+    "activity_frequency": {
+      "origin": "derived",
+      "op": "sum",
+      "columns": [
+        "NumWebPurchases",
+        "NumCatalogPurchases",
+        "NumStorePurchases"
+      ]
+    }
+  },
+  "unavailable_features": [
+    "gender"
+  ],
+  "clustering_features": [
+    "age",
+    "income",
+    "spending_score",
+    "activity_frequency"
+  ],
+  "cleaning": {
+    "drop_exact_duplicates": true,
+    "drop_duplicates_ignoring_id": true,
+    "missing_values": {
+      "Income": "drop"
+    },
+    "non_negative_columns": [
+      "MntWines",
+      "MntFruits",
+      "MntMeatProducts",
+      "MntFishProducts",
+      "MntSweetProducts",
+      "MntGoldProds",
+      "NumWebPurchases",
+      "NumCatalogPurchases",
+      "NumStorePurchases"
+    ],
+    "valid_ranges": {
+      "age": [
+        18,
+        100
+      ],
+      "income": {
+        "min_exclusive": 0
+      }
+    },
+    "outliers": {
+      "method": "iqr",
+      "k": 3.0,
+      "columns": [
+        "income"
+      ],
+      "action": "drop"
+    },
+    "consistency_checks": [
+      {
+        "name": "deal_purchases_within_channel_purchases",
+        "check": "lte_sum",
+        "column": "NumDealsPurchases",
+        "sum_of": [
+          "NumWebPurchases",
+          "NumCatalogPurchases",
+          "NumStorePurchases"
+        ],
+        "reason": "Discounted purchases are a subset of channel purchases, so they cannot exceed the channel total."
+      },
+      {
+        "name": "spending_requires_purchases",
+        "check": "if_positive_then_positive",
+        "if_sum": [
+          "MntWines",
+          "MntFruits",
+          "MntMeatProducts",
+          "MntFishProducts",
+          "MntSweetProducts",
+          "MntGoldProds"
+        ],
+        "then_sum": [
+          "NumWebPurchases",
+          "NumCatalogPurchases",
+          "NumStorePurchases"
+        ],
+        "reason": "A customer with recorded spending must have at least one recorded purchase."
+      }
+    ]
+  },
+  "training": {
+    "k_range": [
+      2,
+      10
+    ],
+    "n_init": 10,
+    "random_state": 42,
+    "k_selection": "elbow",
+    "k_selection_note": "Silhouette peaks at k=2, which only halves customers along the correlated spending/income/activity axis. The elbow (k=5) yields stable, interpretable personas including a genuine moderate-spending group. See docs/ML_MODEL_REPORT.md."
+  }
+}

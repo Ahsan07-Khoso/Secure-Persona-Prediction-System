@@ -1,0 +1,19 @@
+# Runtime dependencies (major versions pinned for reproducibility)
+Django>=5.1,<5.3
+djangorestframework>=3.15,<3.17
+djangorestframework-simplejwt>=5.3,<6
+drf-spectacular>=0.27,<0.29
+django-filter>=24.2,<26
+django-cors-headers>=4.4,<5
+django-environ>=0.11,<0.13
+mysqlclient>=2.2,<3
+numpy>=1.26,<3
+pandas>=2.2,<4
+scikit-learn>=1.5,<1.10
+joblib>=1.4,<2
+matplotlib>=3.8,<4     # elbow / silhouette / comparison plots written at training time
+cryptography>=42,<52   # AES-256-GCM encryption at rest
+qrcode>=7.4,<9         # QR codes for two-factor setup
+reportlab>=4.0,<6      # PDF security reports
+whitenoise>=6.6,<7     # serves the React build in single-service deployments
+gunicorn>=22,<24; sys_platform != "win32"

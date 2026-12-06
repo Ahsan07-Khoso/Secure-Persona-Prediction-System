@@ -1,0 +1,8 @@
+{% autoescape off %}{{ title }}
+
+Hi {{ user.first_name|default:user.username }},
+{% for line in lines %}
+{{ line }}{% endfor %}
+
+If this wasn't you, change your password and contact your administrator.
+{% endautoescape %}

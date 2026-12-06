@@ -1,0 +1,36 @@
+flowchart TB
+    subgraph Client["Client tier"]
+        UI["React + TypeScript SPA<br/>Vite, Tailwind, Recharts"]
+        AX["Axios API layer<br/>JWT in memory, refresh on 401"]
+        UI --> AX
+    end
+    subgraph Web["Web tier"]
+        NG["Nginx<br/>TLS, CSP, serves SPA, proxies /api"]
+    end
+    subgraph App["Application tier: Django REST Framework"]
+        MW["Middleware<br/>security headers, rejected-request monitor"]
+        AUTH["Authentication and RBAC<br/>SimpleJWT, permission classes, throttling"]
+        API["REST endpoints<br/>uniform JSON envelope, Swagger"]
+        SVC["Service layer"]
+        DLP["DLP engine<br/>10 configurable rules"]
+        BEH["Behaviour analysis<br/>per-user z-score"]
+        ML["Persona predictor<br/>cached scaler + K-Means"]
+        FS["File security<br/>validation, policy, integrity"]
+        MW --> AUTH --> API --> SVC
+        SVC --> DLP
+        SVC --> ML
+        SVC --> FS
+        BEH --> DLP
+    end
+    subgraph Data["Data tier"]
+        DB[("MySQL 8")]
+        ST[["Private file storage"]]
+        MD[["Model artifacts<br/>joblib + metadata.json"]]
+    end
+    AX -- "HTTPS JSON" --> NG --> MW
+    SVC --> DB
+    DLP --> DB
+    FS --> ST
+    ML --> MD
+    TR["Offline training<br/>manage.py train_persona_model"] --> MD
+    TR --> DB

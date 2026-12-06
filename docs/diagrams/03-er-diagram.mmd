@@ -1,0 +1,113 @@
+erDiagram
+    USER ||--o| PERSONA_PROFILE : has
+    USER ||--o{ PREDICTION : makes
+    USER ||--o{ ACTIVITY_LOG : performs
+    USER ||--o{ SECURITY_EVENT : "subject of"
+    USER ||--o{ ALERT : concerns
+    USER ||--o{ PROTECTED_FILE : owns
+    MODEL_VERSION ||--o{ PERSONA_LABEL : defines
+    MODEL_VERSION ||--o{ PREDICTION : "produced by"
+    PERSONA_LABEL ||--o{ PREDICTION : "assigned in"
+    PREDICTION ||--o| PERSONA_PROFILE : "latest for"
+    ACTIVITY_LOG ||--o{ SECURITY_EVENT : triggers
+    DETECTION_RULE ||--o{ SECURITY_EVENT : "fired by"
+    SECURITY_EVENT ||--o{ ALERT : raises
+    USER {
+        bigint id PK
+        varchar username UK
+        varchar email UK
+        varchar password "PBKDF2 hash"
+        varchar role "ADMIN or USER"
+        smallint age
+        varchar gender
+        bool is_active
+        datetime locked_until
+        datetime last_login
+    }
+    MODEL_VERSION {
+        bigint id PK
+        varchar version UK
+        smallint n_clusters
+        json feature_names
+        float silhouette_score
+        float davies_bouldin
+        varchar artifact_dir "internal"
+        bool is_active
+    }
+    PERSONA_LABEL {
+        bigint id PK
+        bigint model_version_id FK
+        smallint cluster_id
+        varchar key
+        varchar label
+        varchar color
+    }
+    PREDICTION {
+        bigint id PK
+        bigint user_id FK
+        bigint model_version_id FK
+        bigint persona_label_id FK
+        smallint age
+        varchar gender
+        decimal income
+        decimal spending_score
+        int activity_frequency
+        float confidence "assignment certainty"
+        datetime created_at
+    }
+    PERSONA_PROFILE {
+        bigint user_id PK
+        bigint current_prediction_id FK
+    }
+    ACTIVITY_LOG {
+        bigint id PK
+        bigint user_id FK
+        varchar action
+        varchar severity
+        varchar ip_address
+        varchar endpoint
+        smallint status_code
+        json metadata "redacted"
+        datetime timestamp
+    }
+    DETECTION_RULE {
+        bigint id PK
+        varchar code UK
+        int threshold
+        int window_minutes
+        int cooldown_minutes
+        varchar severity
+        bool is_enabled
+    }
+    SECURITY_EVENT {
+        bigint id PK
+        bigint user_id FK
+        bigint activity_id FK
+        bigint rule_id FK
+        varchar event_type
+        varchar severity
+        varchar status
+        varchar action_taken
+        int hit_count
+        datetime timestamp
+    }
+    ALERT {
+        bigint id PK
+        bigint user_id FK
+        bigint security_event_id FK
+        varchar severity
+        varchar status
+        datetime resolved_at
+        text resolution_note
+    }
+    PROTECTED_FILE {
+        bigint id PK
+        bigint owner_id FK
+        varchar original_filename
+        varchar secure_filename UK
+        char sha256
+        varchar sensitivity
+        varchar security_status
+        varchar storage_path "internal"
+        bool is_deleted
+    }

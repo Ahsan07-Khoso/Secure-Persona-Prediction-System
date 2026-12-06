@@ -1,0 +1,577 @@
+{
+  "model_version": "v1-20260925-cd0affa3",
+  "created_at": "2026-10-18T08:57:27+00:00",
+  "rows": 2023,
+  "train_rows": 1618,
+  "test_rows": 405,
+  "split": "stratified 80/20, random_state=42; plus 5-fold stratified cross-validation",
+  "label_source": "K-Means persona assignments (no ground-truth labels exist in the dataset)",
+  "classes": [
+    {
+      "cluster_id": 0,
+      "label": "High Spender (Younger)",
+      "count": 375
+    },
+    {
+      "cluster_id": 1,
+      "label": "Low Spender (Younger)",
+      "count": 549
+    },
+    {
+      "cluster_id": 2,
+      "label": "Moderate Spender",
+      "count": 338
+    },
+    {
+      "cluster_id": 3,
+      "label": "Low Spender (Older)",
+      "count": 329
+    },
+    {
+      "cluster_id": 4,
+      "label": "High Spender (Older)",
+      "count": 432
+    }
+  ],
+  "feature_names": [
+    "age",
+    "income",
+    "spending_score",
+    "activity_frequency"
+  ],
+  "models": [
+    {
+      "name": "Majority-class baseline",
+      "accuracy": 0.2716,
+      "precision_macro": 0.0543,
+      "recall_macro": 0.2,
+      "f1_macro": 0.0854,
+      "cv_accuracy_mean": 0.2714,
+      "cv_accuracy_std": 0.0012,
+      "train_ms": 10.8,
+      "predict_us_per_row": 0.36,
+      "per_class": [
+        {
+          "cluster_id": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 75
+        },
+        {
+          "cluster_id": 1,
+          "precision": 0.2716,
+          "recall": 1.0,
+          "f1": 0.4272,
+          "support": 110
+        },
+        {
+          "cluster_id": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 68
+        },
+        {
+          "cluster_id": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 66
+        },
+        {
+          "cluster_id": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 86
+        }
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          75,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          110,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          68,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          66,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          86,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Decision Tree",
+      "accuracy": 0.9432,
+      "precision_macro": 0.9381,
+      "recall_macro": 0.9387,
+      "f1_macro": 0.9382,
+      "cv_accuracy_mean": 0.9427,
+      "cv_accuracy_std": 0.0069,
+      "train_ms": 4.8,
+      "predict_us_per_row": 2.58,
+      "per_class": [
+        {
+          "cluster_id": 0,
+          "precision": 0.9114,
+          "recall": 0.96,
+          "f1": 0.9351,
+          "support": 75
+        },
+        {
+          "cluster_id": 1,
+          "precision": 0.9817,
+          "recall": 0.9727,
+          "f1": 0.9772,
+          "support": 110
+        },
+        {
+          "cluster_id": 2,
+          "precision": 0.8923,
+          "recall": 0.8529,
+          "f1": 0.8722,
+          "support": 68
+        },
+        {
+          "cluster_id": 3,
+          "precision": 0.9403,
+          "recall": 0.9545,
+          "f1": 0.9474,
+          "support": 66
+        },
+        {
+          "cluster_id": 4,
+          "precision": 0.9647,
+          "recall": 0.9535,
+          "f1": 0.9591,
+          "support": 86
+        }
+      ],
+      "confusion_matrix": [
+        [
+          72,
+          0,
+          2,
+          0,
+          1
+        ],
+        [
+          0,
+          107,
+          1,
+          2,
+          0
+        ],
+        [
+          6,
+          1,
+          58,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          63,
+          0
+        ],
+        [
+          1,
+          0,
+          2,
+          1,
+          82
+        ]
+      ]
+    },
+    {
+      "name": "Decision Tree (depth 4, explainable)",
+      "accuracy": 0.879,
+      "precision_macro": 0.8771,
+      "recall_macro": 0.8706,
+      "f1_macro": 0.8649,
+      "cv_accuracy_mean": 0.8987,
+      "cv_accuracy_std": 0.0142,
+      "train_ms": 3.2,
+      "predict_us_per_row": 1.9,
+      "per_class": [
+        {
+          "cluster_id": 0,
+          "precision": 0.7629,
+          "recall": 0.9867,
+          "f1": 0.8605,
+          "support": 75
+        },
+        {
+          "cluster_id": 1,
+          "precision": 0.9811,
+          "recall": 0.9455,
+          "f1": 0.963,
+          "support": 110
+        },
+        {
+          "cluster_id": 2,
+          "precision": 0.875,
+          "recall": 0.6176,
+          "f1": 0.7241,
+          "support": 68
+        },
+        {
+          "cluster_id": 3,
+          "precision": 0.8182,
+          "recall": 0.9545,
+          "f1": 0.8811,
+          "support": 66
+        },
+        {
+          "cluster_id": 4,
+          "precision": 0.9481,
+          "recall": 0.8488,
+          "f1": 0.8957,
+          "support": 86
+        }
+      ],
+      "confusion_matrix": [
+        [
+          74,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          104,
+          2,
+          4,
+          0
+        ],
+        [
+          17,
+          1,
+          42,
+          4,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          63,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          6,
+          73
+        ]
+      ]
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 0.9506,
+      "precision_macro": 0.9469,
+      "recall_macro": 0.9475,
+      "f1_macro": 0.9461,
+      "cv_accuracy_mean": 0.9634,
+      "cv_accuracy_std": 0.0127,
+      "train_ms": 438.7,
+      "predict_us_per_row": 138.12,
+      "per_class": [
+        {
+          "cluster_id": 0,
+          "precision": 0.9012,
+          "recall": 0.9733,
+          "f1": 0.9359,
+          "support": 75
+        },
+        {
+          "cluster_id": 1,
+          "precision": 0.9907,
+          "recall": 0.9727,
+          "f1": 0.9817,
+          "support": 110
+        },
+        {
+          "cluster_id": 2,
+          "precision": 0.9508,
+          "recall": 0.8529,
+          "f1": 0.8992,
+          "support": 68
+        },
+        {
+          "cluster_id": 3,
+          "precision": 0.9155,
+          "recall": 0.9848,
+          "f1": 0.9489,
+          "support": 66
+        },
+        {
+          "cluster_id": 4,
+          "precision": 0.9762,
+          "recall": 0.9535,
+          "f1": 0.9647,
+          "support": 86
+        }
+      ],
+      "confusion_matrix": [
+        [
+          73,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          107,
+          0,
+          3,
+          0
+        ],
+        [
+          6,
+          1,
+          58,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          65,
+          1
+        ],
+        [
+          2,
+          0,
+          1,
+          1,
+          82
+        ]
+      ]
+    },
+    {
+      "name": "Logistic Regression",
+      "accuracy": 0.9901,
+      "precision_macro": 0.9908,
+      "recall_macro": 0.9888,
+      "f1_macro": 0.9897,
+      "cv_accuracy_mean": 0.9847,
+      "cv_accuracy_std": 0.0048,
+      "train_ms": 16.5,
+      "predict_us_per_row": 5.45,
+      "per_class": [
+        {
+          "cluster_id": 0,
+          "precision": 0.9868,
+          "recall": 1.0,
+          "f1": 0.9934,
+          "support": 75
+        },
+        {
+          "cluster_id": 1,
+          "precision": 0.9821,
+          "recall": 1.0,
+          "f1": 0.991,
+          "support": 110
+        },
+        {
+          "cluster_id": 2,
+          "precision": 1.0,
+          "recall": 0.9706,
+          "f1": 0.9851,
+          "support": 68
+        },
+        {
+          "cluster_id": 3,
+          "precision": 0.9848,
+          "recall": 0.9848,
+          "f1": 0.9848,
+          "support": 66
+        },
+        {
+          "cluster_id": 4,
+          "precision": 1.0,
+          "recall": 0.9884,
+          "f1": 0.9942,
+          "support": 86
+        }
+      ],
+      "confusion_matrix": [
+        [
+          75,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          110,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          66,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          65,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          85
+        ]
+      ]
+    },
+    {
+      "name": "Linear Regression (rounded)",
+      "accuracy": 0.4099,
+      "precision_macro": 0.4529,
+      "recall_macro": 0.4105,
+      "f1_macro": 0.4056,
+      "cv_accuracy_mean": 0.4014,
+      "cv_accuracy_std": 0.0228,
+      "train_ms": 3.7,
+      "predict_us_per_row": 3.25,
+      "per_class": [
+        {
+          "cluster_id": 0,
+          "precision": 0.4524,
+          "recall": 0.2533,
+          "f1": 0.3248,
+          "support": 75
+        },
+        {
+          "cluster_id": 1,
+          "precision": 0.4643,
+          "recall": 0.4727,
+          "f1": 0.4685,
+          "support": 110
+        },
+        {
+          "cluster_id": 2,
+          "precision": 0.2581,
+          "recall": 0.4706,
+          "f1": 0.3333,
+          "support": 68
+        },
+        {
+          "cluster_id": 3,
+          "precision": 0.407,
+          "recall": 0.5303,
+          "f1": 0.4605,
+          "support": 66
+        },
+        {
+          "cluster_id": 4,
+          "precision": 0.6829,
+          "recall": 0.3256,
+          "f1": 0.4409,
+          "support": 86
+        }
+      ],
+      "confusion_matrix": [
+        [
+          19,
+          31,
+          25,
+          0,
+          0
+        ],
+        [
+          22,
+          52,
+          36,
+          0,
+          0
+        ],
+        [
+          1,
+          29,
+          32,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          18,
+          35,
+          13
+        ],
+        [
+          0,
+          0,
+          13,
+          45,
+          28
+        ]
+      ]
+    }
+  ],
+  "best_model": "Logistic Regression",
+  "feature_importance_random_forest": [
+    {
+      "feature": "age",
+      "importance": 0.4209
+    },
+    {
+      "feature": "spending_score",
+      "importance": 0.2889
+    },
+    {
+      "feature": "activity_frequency",
+      "importance": 0.1607
+    },
+    {
+      "feature": "income",
+      "importance": 0.1296
+    }
+  ],
+  "decision_tree_depth": 11,
+  "decision_tree_leaves": 87,
+  "explainable_rules": "|--- spending_score <= 41.1\n|   |--- age <= 45.5\n|   |   |--- income <= 43612.0\n|   |   |   |--- age <= 44.5\n|   |   |   |   |--- class: 1 (Low Spender (Younger))\n|   |   |   |--- age >  44.5\n|   |   |   |   |--- class: 1 (Low Spender (Younger))\n|   |   |--- income >  43612.0\n|   |   |   |--- spending_score <= 36.8\n|   |   |   |   |--- class: 1 (Low Spender (Younger))\n|   |   |   |--- spending_score >  36.8\n|   |   |   |   |--- class: 2 (Moderate Spender)\n|   |--- age >  45.5\n|   |   |--- age <= 47.5\n|   |   |   |--- income <= 30148.0\n|   |   |   |   |--- class: 1 (Low Spender (Younger))\n|   |   |   |--- income >  30148.0\n|   |   |   |   |--- class: 3 (Low Spender (Older))\n|   |   |--- age >  47.5\n|   |   |   |--- spending_score <= 1.8\n|   |   |   |   |--- class: 3 (Low Spender (Older))\n|   |   |   |--- spending_score >  1.8\n|   |   |   |   |--- class: 3 (Low Spender (Older))\n|--- spending_score >  41.1\n|   |--- age <= 48.5\n|   |   |--- spending_score <= 62.6\n|   |   |   |--- income <= 65045.0\n|   |   |   |   |--- class: 2 (Moderate Spender)\n|   |   |   |--- income >  65045.0\n|   |   |   |   |--- class: 0 (High Spender (Younger))\n|   |   |--- spending_score >  62.6\n|   |   |   |--- income <= 59838.5\n|   |   |   |   |--- class: 0 (High Spender (Younger))\n|   |   |   |--- income >  59838.5\n|   |   |   |   |--- class: 0 (High Spender (Younger))\n|   |--- age >  48.5\n|   |   |--- spending_score <= 55.8\n|   |   |   |--- age <= 53.5\n|   |   |   |   |--- class: 2 (Moderate Spender)\n|   |   |   |--- age >  53.5\n|   |   |   |   |--- class: 3 (Low Spender (Older))\n|   |   |--- spending_score >  55.8\n|   |   |   |--- income <= 47993.0\n|   |   |   |   |--- class: 2 (Moderate Spender)\n|   |   |   |--- income >  47993.0\n|   |   |   |   |--- class: 4 (High Spender (Older))\n",
+  "interpretation": "The supervised models reproduce the K-Means personas on unseen customers, which shows the personas are well-separated and learnable. This is agreement with K-Means, not accuracy against real-world truth. K-Means stays the production model; the depth-4 tree provides human-readable rules that explain it. Logistic Regression is the most accurate because K-Means splits the scaled feature space with straight boundaries (each customer goes to the nearest centre, i.e. Voronoi cells), which a linear classifier on the same scaled features can reproduce almost exactly. Linear Regression (listed in the project specification) treats cluster numbers as quantities and is the weakest model."
+}

@@ -1,0 +1,10 @@
+{% autoescape off %}New sign-in to your {{ app_name }} account
+
+When:   {{ when|date:"j M Y, H:i" }}
+IP:     {{ ip }}
+Device: {{ user_agent|truncatechars:90 }}
+Method: {{ method }}
+
+If this wasn't you, sign out that session in Settings > Security and change your password:
+{{ frontend_url }}/settings
+{% endautoescape %}

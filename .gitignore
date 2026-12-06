@@ -1,0 +1,32 @@
+# secrets
+.env
+*.env.local
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+backend/staticfiles/
+# protected uploads & runtime data (never commit user files)
+backend/private_storage/*
+!backend/private_storage/.gitkeep
+backend/.test_private_storage/
+# Raw training data (download from Kaggle; see backend/ml_models/data/README.md).
+# Trained model artifacts in saved_models/ ARE committed: the project ships a ready model.
+backend/ml_models/data/raw/*
+!backend/ml_models/data/raw/.gitkeep
+# node
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# local databases
+backend/db.sqlite3
+deploy/docker.env

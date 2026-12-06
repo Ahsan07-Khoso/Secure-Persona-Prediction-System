@@ -1,0 +1,70 @@
+{
+  "rows_loaded": 2240,
+  "rows_final": 2023,
+  "steps": [
+    {
+      "step": "exact_duplicates",
+      "rule": "identical rows",
+      "rows_before": 2240,
+      "rows_after": 2240,
+      "removed": 0
+    },
+    {
+      "step": "duplicate_customers",
+      "rule": "identical in every column except 'ID'",
+      "rows_before": 2240,
+      "rows_after": 2058,
+      "removed": 182
+    },
+    {
+      "step": "missing_Income",
+      "rule": "'Income' missing -> drop row",
+      "rows_before": 2058,
+      "rows_after": 2034,
+      "removed": 24
+    },
+    {
+      "step": "negative_values",
+      "rule": "negative amount or count",
+      "rows_before": 2034,
+      "rows_after": 2034,
+      "removed": 0
+    },
+    {
+      "step": "consistency:deal_purchases_within_channel_purchases",
+      "rule": "Discounted purchases are a subset of channel purchases, so they cannot exceed the channel total.",
+      "rows_before": 2034,
+      "rows_after": 2031,
+      "removed": 3
+    },
+    {
+      "step": "consistency:spending_requires_purchases",
+      "rule": "A customer with recorded spending must have at least one recorded purchase.",
+      "rows_before": 2031,
+      "rows_after": 2027,
+      "removed": 4
+    },
+    {
+      "step": "valid_range:age",
+      "rule": "age must satisfy [18, 100]",
+      "rows_before": 2027,
+      "rows_after": 2024,
+      "removed": 3
+    },
+    {
+      "step": "valid_range:income",
+      "rule": "income must satisfy {'min_exclusive': 0}",
+      "rows_before": 2024,
+      "rows_after": 2024,
+      "removed": 0
+    },
+    {
+      "step": "outliers:income",
+      "rule": "IQR rule k=3.0: outside [-62717.75, 166857.75]",
+      "rows_before": 2024,
+      "rows_after": 2023,
+      "removed": 1
+    }
+  ],
+  "notes": []
+}

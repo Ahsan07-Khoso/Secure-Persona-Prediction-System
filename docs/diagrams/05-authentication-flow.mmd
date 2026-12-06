@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant B as Browser (React)
+    participant A as Auth API
+    participant D as Database
+    participant E as DLP engine
+    B->>A: POST /auth/login {identifier, password}
+    A->>D: find user by username or email
+    alt account locked
+        A-->>B: 403 ACCOUNT_LOCKED
+    else wrong password or unknown user
+        A->>D: ActivityLog LOGIN_FAILED
+        A->>E: on_failed_login
+        E-->>D: lock account after 5 failures, alert
+        A-->>B: 401 AUTHENTICATION_FAILED
+    else valid
+        A->>D: ActivityLog LOGIN
+        A-->>B: 200 access token in body + refresh token in HttpOnly cookie
+    end
+    Note over B: access token kept in memory only
+    B->>A: API call with Bearer access token
+    A-->>B: 401 when the access token expires
+    B->>A: POST /auth/token/refresh (cookie)
+    alt valid refresh token
+        A->>D: blacklist old refresh token
+        A-->>B: new access token + rotated cookie
+    else already-used token presented again
+        A->>E: on_token_reuse
+        E-->>D: revoke every session, alert
+        A-->>B: 401 TOKEN_INVALID
+    end
+    B->>A: POST /auth/logout
+    A->>D: blacklist refresh token
+    A-->>B: cookie cleared

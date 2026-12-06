@@ -1,0 +1,11 @@
+# Runs behaviour analysis hourly (ABNORMAL_ACTIVITY rule).
+# sudo cp deploy/behavior-analysis.* /etc/systemd/system/ && sudo systemctl enable --now behavior-analysis.timer
+[Unit]
+Description=Hourly behaviour analysis for Secure Persona
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

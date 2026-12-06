@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant C as Client
+    participant MW as Monitoring middleware
+    participant V as View and service
+    participant L as ActivityLog
+    participant E as DLP engine
+    participant S as Hourly scheduler
+    C->>MW: request
+    MW->>V: forward
+    alt handled request
+        V->>L: record_activity (semantic action, redacted metadata)
+        V->>E: evaluate relevant rule
+    else rejected with 401, 403 or 429
+        V-->>MW: error response
+        MW->>L: UNAUTHORIZED_REQUEST (skips expired tokens)
+        MW->>E: on_unauthorized_request
+    end
+    MW-->>C: response
+    S->>E: run_behavior_analysis
+    E->>L: user's last hour vs own 14-day baseline
+    E-->>E: z-score >= threshold raises ABNORMAL_ACTIVITY

@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph Upload
+        direction TB
+        U1["Upload request"] --> U2{"Size, extension, magic bytes,<br/>Office structure, text encoding"}
+        U2 -- "fail" --> U3["415 or 413, log, suspicious-upload alert"]
+        U2 -- "pass" --> U4["SHA-256 fingerprint"]
+        U4 --> U5{"Same content already stored<br/>with higher sensitivity?"}
+        U5 -- "yes" --> U6["403 blocked, alert"]
+        U5 -- "no" --> U7["Store as random name outside web root"]
+        U7 --> U8["Metadata row, log FILE_UPLOAD"]
+    end
+    subgraph Download
+        direction TB
+        D1["Download request"] --> D2{"Policy: owner, admin,<br/>or open sensitivity?"}
+        D2 -- "no" --> D3["403 blocked, HIGH or CRITICAL alert"]
+        D2 -- "yes" --> D4{"Quarantined or downloads paused?"}
+        D4 -- "yes" --> D5["403 refused"]
+        D4 -- "no" --> D6{"Path inside storage and<br/>checksum still matches?"}
+        D6 -- "no" --> D7["Quarantine file, refuse"]
+        D6 -- "yes" --> D8["Log FILE_DOWNLOAD, run download rules"]
+        D8 --> D9["Stream as attachment, nosniff, no-store"]
+    end
