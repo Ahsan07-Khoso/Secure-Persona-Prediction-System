@@ -38,7 +38,9 @@ COPY --chown=app:app backend/ ./
 COPY --chown=app:app --from=frontend /src/frontend/dist /app/frontend/dist
 COPY --chown=app:app deploy/docker-entrypoint.sh /app/docker-entrypoint.sh
 RUN chmod 755 /app/docker-entrypoint.sh \
-    && mkdir -p /app/data/private_storage && chown -R app:app /app/data
+    && mkdir -p /app/backend/staticfiles /app/data/private_storage \
+    && chown app:app /app/backend \
+    && chown -R app:app /app/backend/staticfiles /app/data
 
 USER app
 EXPOSE 8000
